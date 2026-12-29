@@ -85,5 +85,7 @@ def test_migrations_run_once(tmp_path: Path) -> None:
     db.connect(path).close()
     conn = db.connect(path)
     names = [r[0] for r in conn.execute("SELECT name FROM schema_migrations ORDER BY name")]
-    assert names == ["001_create_applicants.sql", "002_create_assessments.sql"]
+    # Compared with the folder, so that a change may add a migration without breaking this test.
+    assert names == sorted(script.name for script in db.MIGRATIONS.glob("*.sql"))
+    assert names[:2] == ["001_create_applicants.sql", "002_create_assessments.sql"]
     conn.close()
